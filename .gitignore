@@ -1,0 +1,17 @@
+# Secrets & Env files (NEVER commit)
+.env
+*.env
+!.env.example
+k8s/secret.yaml
+
+# Python / Dependencies
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Local DB & OS files
+postgres_data/
+*.log
+.DS_Store
+Thumbs.db
