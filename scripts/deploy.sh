@@ -20,9 +20,9 @@ kubectl apply -f k8s/04-backend-deployment.yaml
 kubectl apply -f k8s/05-frontend-deployment.yaml
 
 echo "3. Waiting for pods to become ready..."
-kubectl rollout status statefulset/postgres -n loantrack --timeout=90s
-kubectl rollout status deployment/backend -n loantrack --timeout=90s
-kubectl rollout status deployment/frontend -n loantrack --timeout=90s
+kubectl rollout status statefulset/postgres -n loantrack --timeout=180s
+kubectl rollout status deployment/backend -n loantrack --timeout=180s
+kubectl rollout status deployment/frontend -n loantrack --timeout=180s
 
 echo "4. Deployment complete! Current resources in 'loantrack':"
 kubectl get all -n loantrack
