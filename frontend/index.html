@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoanTrack — Mortgage Loan Portal</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f9; color: #1f2937; margin: 0; padding: 24px; }
+    .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    h1 { margin-top: 0; color: #1e3a8a; }
+    .badge { display: inline-block; background: #e0e7ff; color: #1e40af; padding: 4px 10px; border-radius: 6px; font-size: 13px; margin-bottom: 16px; }
+    form { display: grid; grid-template-columns: 2fr 1.5fr 1.5fr 1fr auto; gap: 10px; margin-bottom: 24px; }
+    input, select, button { padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+    button { background: #1e40af; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { background: #1d4ed8; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e5e7eb; }
+    th { background: #f9fafb; font-weight: 600; }
+    .status { padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #fef3c7; color: #92400e; }
+    .status.APPROVED { background: #d1fae5; color: #065f46; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>LoanTrack Portal</h1>
+    <div class="badge" id="pod-info">Backend Pod: loading...</div>
+
+    <form id="loan-form">
+      <input type="text" id="borrower_name" placeholder="Borrower Name" required />
+      <input type="number" id="loan_amount" placeholder="Loan Amount" step="0.01" required />
+      <input type="text" id="property_city" placeholder="Property City" />
+      <select id="status">
+        <option value="PENDING">PENDING</option>
+        <option value="APPROVED">APPROVED</option>
+        <option value="UNDER_REVIEW">UNDER_REVIEW</option>
+      </select>
+      <button type="submit">Add Loan</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Borrower</th>
+          <th>Amount</th>
+          <th>City</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="loans-body">
+        <tr><td colspan="5">Loading loans...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    async function fetchLoans() {
+      try {
+        const res = await fetch('/api/loans');
+        const data = await res.json();
+        document.getElementById('pod-info').textContent = 'Served by Backend Pod: ' + (data.served_by_pod || 'unknown');
+        const tbody = document.getElementById('loans-body');
+        tbody.innerHTML = '';
+        data.loans.forEach(loan => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${loan.id}</td>
+            <td>${loan.borrower_name}</td>
+            <td>$${Number(loan.loan_amount).toLocaleString()}</td>
+            <td>${loan.property_city || '-'}</td>
+            <td><span class="status ${loan.status}">${loan.status}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        document.getElementById('pod-info').textContent = 'Error connecting to backend API';
+      }
+    }
+
+    document.getElementById('loan-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        borrower_name: document.getElementById('borrower_name').value,
+        loan_amount: parseFloat(document.getElementById('loan_amount').value),
+        property_city: document.getElementById('property_city').value,
+        status: document.getElementById('status').value
+      };
+      await fetch('/api/loans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      e.target.reset();
+      fetchLoans();
+    });
+
+    fetchLoans();
+  </script>
+</body>
+</html>
